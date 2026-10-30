@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="LockoutBingoGenerator.Android/LockoutBingoGenerator.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="LockoutBingoGenerator.Browser/LockoutBingoGenerator.Browser.csproj" />
+  <Project Path="LockoutBingoGenerator.Desktop/LockoutBingoGenerator.Desktop.csproj" />
+  <Project Path="LockoutBingoGenerator.iOS/LockoutBingoGenerator.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="LockoutBingoGenerator/LockoutBingoGenerator.csproj" />
+</Solution>
