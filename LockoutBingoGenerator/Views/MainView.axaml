@@ -9,12 +9,12 @@
              MinWidth="800"
 		     MinHeight="450"
              Background="#222228">
+
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <!-- Light Mode Color Palette -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="TabControl_Background">#161621</SolidColorBrush>
                     <SolidColorBrush x:Key="Button">LightCyan</SolidColorBrush>    
                     <SolidColorBrush x:Key="Button_Selected">Cyan</SolidColorBrush>
                     <SolidColorBrush x:Key="TextColor">#111122</SolidColorBrush>
@@ -23,10 +23,14 @@
                     <SolidColorBrush x:Key="Border_Hover">Cyan</SolidColorBrush>
                     <SolidColorBrush x:Key="Border_Selected">LightSkyBlue</SolidColorBrush>
 
+                    <!-- Overall Color Palette -->
+                    <SolidColorBrush x:Key="BG_Tabs">#ccffff</SolidColorBrush>
+                    <SolidColorBrush x:Key="BG_Main">#ccffff</SolidColorBrush>
+                    <SolidColorBrush x:Key="TabBorder">#ccffff</SolidColorBrush>
+
                 </ResourceDictionary>
                 <!-- Dark Mode Color Palette -->
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="TabControl_Background">White</SolidColorBrush>    
                     <SolidColorBrush x:Key="Button">DarkCyan</SolidColorBrush>    
                     <SolidColorBrush x:Key="Button_Selected">Cyan</SolidColorBrush>    
                     <SolidColorBrush x:Key="TextColor">LightCyan</SolidColorBrush>
@@ -34,9 +38,16 @@
                     <SolidColorBrush x:Key="Border_Normal">White</SolidColorBrush>
                     <SolidColorBrush x:Key="Border_Hover">Cyan</SolidColorBrush>
                     <SolidColorBrush x:Key="Border_Selected">LightSkyBlue</SolidColorBrush>
+
+                    <!-- Overall Color Palette -->
+                    <SolidColorBrush x:Key="BG_Tabs">#161621</SolidColorBrush>    
+                    <SolidColorBrush x:Key="BG_Grid">#222228</SolidColorBrush>
+                    <SolidColorBrush x:Key="TabBorder">#333342</SolidColorBrush>
+
                 </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>    
+            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
+        
     </UserControl.Resources>
     <!-- Color Pallette Ratio:
             RGB{22:22:28}
@@ -51,16 +62,16 @@
             <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextColor}"/>
             <Setter Property="TextBlock.Background" Value="#222255"/>
             <Setter Property="CornerRadius" Value="5 5 0 0"/>
-            <Setter Property="Margin" Value="7 0 0 0"/>
+            <Setter Property="Margin" Value="7 5 0 -2"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="MinHeight" Value="35"/>
+            <Setter Property="MinHeight" Value="35"/> 
             <!-- hover -->
             <Style Selector="^:pointerover">
-                <Style Selector="^/template/ ContentPresenter#PART_ContentPresenter">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="TextBlock.Foreground" Value="#ffff88"/>
                     <Setter Property="BorderBrush" Value="{DynamicResource Border_Hover}"/>
-                    <Setter Property="Padding" Value="-1"/>
+                    <Setter Property="Padding" Value="0"/>
                 </Style>
                 <!-- Border -->
                 <Style Selector="^ /template/ Border#PART_LayerRoot">
@@ -78,15 +89,19 @@
                 <Style Selector="^ /template/ Border#PART_LayoutRoot">
                     <Setter Property="BorderBrush" Value="{DynamicResource Border_Selected}"/>
                     <Setter Property="Background" Value="#3333aa"/>
-                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="BorderThickness" Value="2 2 2 0"/>
                 </Style>
             </Style>
         </Style>
 
         <Style Selector="TabControl">
+            
             <Style Selector="^ /template/ ContentPresenter#PART_SelectedContentHost">
                 <Setter Property="BorderBrush" Value="White"/>
                 <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter">
+                <Setter Property="Margin" Value="0"/>
             </Style>
         </Style>
         <Style Selector="Grid.Tabroot">
@@ -94,6 +109,9 @@
         </Style>
        
         <!-- List Styles -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
         <Style Selector="ListBoxItem">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Background" Value="#333342"/>
@@ -131,52 +149,65 @@
                 <Setter Property="Background" Value="LightCyan"/>
             </Style>
         </Style>
+        <!-- Warning Popup -->
+        <Style Selector="FlyoutPresenter.warning">
+            <Setter Property="BorderBrush" Value="White"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Red"/>
+        </Style>
+        <!-- ===== Lists ===== -->
+        <!-- Header -->
+        <Style Selector="Label.ListHeader">
+            <Setter Property="Margin" Value="10 0 0 0"/>
+        </Style>
+        <!-- Border -->
+        <Style Selector="Border.ListBorder">
+            <Setter Property="BorderBrush" Value="LightGray"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+        </Style>
+        <Style Selector="Button.Del">
+            <Setter Property="Background" Value="Red"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="3"/>
+                <Setter Property="BoxShadow" Value="inset -1 -1 8 0 #80000000"/>
+            </Style>
+        </Style>
     </UserControl.Styles>
-    <Grid Background="{StaticResource TabControl_Background}">
+    <Grid Background="{DynamicResource BG_Tabs}">
         <TabControl x:Name="MainTabControl"
                     Padding="0">
 
-            <TabItem Header="Games">
-                <Grid Classes="Tabroot">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0"
-                            BorderBrush="#333342"
-                            BorderThickness="1"/>
+            <!-- v===v===v===v===v===v===v===v Games Tab v===v===v===v===v===v===v===v --> 
+            <TabItem Header="Games"     >
+                <Grid Classes="Tabroot"
+                      RowDefinitions="auto,*">
+                    <Grid Grid.Row="0" Background="{DynamicResource TabBorder}" Height="3"/>
+                    
                     <Grid Grid.Row="1"> 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
                         <!-- List of Games -->
-                        <Grid Grid.Column="0" Grid.ColumnSpan="2"
-                              Margin="10 5 10 20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                        <Grid Margin="10 5 10 20"
+                              RowDefinitions="auto,*">
                             <Label Content="Games"
-                                   Margin="10 0 0 0"/>
+                                   Classes="ListHeader"/>
 
-                            <Border BorderBrush="LightGray"
-                                    BorderThickness="2"
-                                    CornerRadius="5"
+                            <Border Classes="ListBorder"
                                     Grid.Row="1">
-                                <Grid Margin="5">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
+                                <Grid Margin="5" RowDefinitions="auto,*">
                                     <Button Content="New Game" FontSize="15" 
                                             MinHeight="25" HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center"
                                             VerticalContentAlignment="Center"
                                             Padding="0 5" Margin="0 0 0 3">
                                         <Button.Flyout>
-                                            <Flyout Placement="Bottom">
+                                            <Flyout Placement="Bottom"
+                                                    Closed="NewGameCancel_CloseFlyout">
                                                 <Flyout.FlyoutPresenterTheme>
                                                      
                                                 </Flyout.FlyoutPresenterTheme>
@@ -188,15 +219,22 @@
                                                                Foreground="LightCyan"/>
                                                         <TextBox x:Name="NewGameInput"
                                                                  Foreground="Black" Background="LightCyan"
-                                                                 HorizontalContentAlignment="Left"/>
+                                                                 HorizontalContentAlignment="Left"
+                                                                 KeyDown="NewGame_KeyDown">
+                                                            
+                                                        </TextBox>
+
                                                     </StackPanel>
                                                     <Grid>
-                                                        <Button Content="Add" Background="#99ff99"
+                                                        <Button Content="Clear" Background="#ff9999"
                                                             HorizontalAlignment="Left"
-                                                            HorizontalContentAlignment="Center"/>
-                                                        <Button Content="Cancel" Background="#ff9999"
-                                                            HorizontalAlignment="Right"
-                                                            HorizontalContentAlignment="Center"/>
+                                                            HorizontalContentAlignment="Center"
+                                                            Click="NewGameCancel_Button"/>
+
+                                                        <Button Content="Add" Background="#99ff99"
+                                                                HorizontalAlignment="Right"
+                                                                HorizontalContentAlignment="Center"
+                                                                Click="NewGameAdd_Button"/>
                                                     </Grid>
                                                 
                                                 </StackPanel>
@@ -209,15 +247,35 @@
                                              Background="Transparent">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate x:DataType="local:Game">
-                                                <Grid>
+                                                <Grid DoubleTapped="OpenTab_DoublePress"
+                                                      Background="Transparent">
                                                     <Grid.ContextMenu>
                                                         <ContextMenu>
-                                                            <MenuItem Header="Open Tab">
+                                                            <MenuItem Header="Open Tab"
+                                                                      Tag="{Binding}"
+                                                                      Click="OpenTab_ContextMenu">
                                                             </MenuItem>
                                                         </ContextMenu>
                                                     </Grid.ContextMenu>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="auto"/>
+                                                    </Grid.ColumnDefinitions>
                                                     <Border>
-                                                        <TextBlock Text="{Binding Title}"/>
+                                                        <Grid ColumnDefinitions="*,auto">
+                                                            <TextBlock Grid.Column="0"
+                                                                   Text="{Binding Title}"
+                                                                   MinHeight="15"/>
+                                                            <Button Grid.Column="1" Classes="Del"
+                                                                    Content="✕" VerticalContentAlignment="Center"
+                                                                    HorizontalContentAlignment="Center"
+                                                                    Height="25" Width="25" Padding="0"
+                                                                    BorderBrush="#ffaaaa" CornerRadius="2"
+                                                                    Margin="0 2 -5 0"
+                                                                    Click="DelGame_Button"
+                                                                    Tag="{Binding}">
+                                                            </Button>
+                                                        </Grid>
                                                     </Border>
                                             
                                                 </Grid>
@@ -231,12 +289,58 @@
                     </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Header="TestTab">
-                <Grid>
-                    <TextBox/>    
-                </Grid>    
-            </TabItem>
-        </TabControl>
+
+            <!-- v===v===v===v===v===v===v Individual Game Tab Template v===v===v===v===v===v===v --> 
+            
+            <TabControl.ItemTemplate>
+                <DataTemplate DataType="local:Game">
+                    <TextBlock Text="{Binding Title}"/>
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.DataTemplates>
+                <DataTemplate DataType="{x:Type local:Game}">
+                    <ContentControl Content="{Binding}"
+                                    ContentTemplate="{StaticResource IndividualGameTemplate}"/>
+                </DataTemplate>
+            </TabControl.DataTemplates>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+
+                    <Grid Classes="Tabroot" x:Name="GameData_TemplateTab" 
+                            RowDefinitions="auto,*">
+                        <Grid Grid.Row="0" Background="{DynamicResource TabBorder}" Height="3"/>
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*">
+                            <Grid Grid.Column="0" RowDefinitions="auto,*" 
+                                    Margin="10 5 10 20">
+                                <Label Content="Boards" Classes="ListHeader" Grid.Row="0"/>
+                                <Border Classes="ListBorder"
+                                        Grid.Row="1">
+                                    <Grid Margin="5">
+                                        <ListBox>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                                             
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>    
+                                        </ListBox>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <Grid>
+                                <TreeView>
+                                    <TreeViewItem>
+                                        
+                                    </TreeViewItem>
+                                </TreeView>
+                            </Grid>
+                        </Grid>    
+                    </Grid>
+
+   
+            
+                </DataTemplate> 
+            </TabControl.ContentTemplate>
+        </TabControl>                                  
         
     </Grid>
 </UserControl>
