@@ -1,5 +1,4 @@
-﻿
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using System.IO;
 using System.Text.Json;
@@ -13,9 +12,11 @@ using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.Collections;
 using System.Xml.Serialization;
 using Avalonia.Markup.Xaml;
 using Avalonia.Markup.Xaml.Templates;
+using System.Linq;
 
 namespace LockoutBingoGenerator.Views;
 
@@ -177,24 +178,80 @@ public partial class MainView : UserControl
         else
         {
             Debug.WriteLine("Trying to Open new Tab");
-            MainTabControl.Items.Add(selectedGame);
+            //TabItem newTab = new TabItem();
+            //newTab.Header = selectedGame.Title;
+            //newTab.Content = selectedGame;
+            //GamesTabControl.Items.Add(newTab);
+            GamesTabControl.Items.Add(selectedGame);
         }
     }
     private bool IsTabOpen(string tabName)
     {
-        foreach(TabItem tab in MainTabControl.Items)
+        Debug.WriteLine("tab name: " + tabName);
+        foreach(Game tab in GamesTabControl.Items.OfType<Game>())
         {
-            if(tab.Header.ToString() == tabName)
+            Debug.WriteLine(tab.Title);
+            if (tab.Title == tabName)
             {
                 return true;
             }
+            Debug.WriteLine(tab.Title);
         }
         return false;
     }
-// v===v===v===v===v Delete Game v===v===v===v===v
+//  v===v===v===v===v Delete Game v===v===v===v===v
     private void DelGame_Button(object? sender, RoutedEventArgs e)
     {
 
     }
 
+    // v===v===v===v===v===v Board Options v===v===v===v===v===v
+    private void NewBoard_KeyDown(object? sender, KeyEventArgs e)
+    {
+        TextBox input = sender as TextBox;
+        string newBoard = input.Text;
+        if (sender is Control { DataContext: Game game })
+        {
+            if (e.Key == Key.Enter) { NewBoard_Add(newBoard, game, input); e.Handled = true; }
+        }
+        if (e.Key == Key.Escape) { NewBoard_Cancel(input); e.Handled = true; }
+    }
+    private void NewBoardAdd_Button(object sender, RoutedEventArgs args)
+    {
+        TextBox input = ((Button)sender).Tag as TextBox;
+        string newBoard = input.Text;
+        if (sender is Control { DataContext: Game game }) { NewBoard_Add(newBoard, game, input); }
+        
+    }
+    private void NewBoardCancel_Button(object sender, RoutedEventArgs args)
+    {
+        TextBox input = ((Button)sender).Tag as TextBox;
+        NewBoard_Cancel(input);
+    }
+    private void NewBoardCancel_CloseFlyout(object? sender, EventArgs args) 
+    {
+        Flyout flyout = (Flyout)sender;
+        // check if sender is flyout
+        //Check the content has a Control: stackpanel, grid, border, or something else of the sort
+        //Check if the "Control" Has the tag relating to out Textbox, and name it "input"
+        if(sender is Flyout { Content: Control{ Tag: TextBox input } })
+        {
+            NewBoard_Cancel(input);
+        }
+
+    }
+//  v===v===v===v 
+    private void NewBoard_Add(string newBoard, Game game, TextBox input)
+    {
+        game.Boards ??= new ObservableCollection<Board>();
+        game.Boards.Add(new Board { Name = newBoard }); 
+        input.Text = "";
+        SaveData();
+    }
+    private void NewBoard_Cancel(TextBox input)
+    {
+        input.Text = "";
+    }
 }
+
+

@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="LockoutBingoGenerator.Views.TestingWindow">
+    <UserControl.Resources>
+        
+    </UserControl.Resources>
+             <Grid>
+                 <Button HorizontalAlignment="Right"
+                         VerticalAlignment="Top"
+                         Height="35" Width="35">
+                    <Image Source="/Assets/Menu_Icon_Black.png"/>
+                     <Button.Flyout>
+                         <Flyout Placement="Left">
+                             <FlyoutPresenter>
+                                 <Grid Width="100" Height="100"
+                                       Background="Blue"/>
+                             </FlyoutPresenter>
+                         </Flyout>
+                     </Button.Flyout>
+                 </Button>
+             </Grid>
+</UserControl>
