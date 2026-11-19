@@ -56,7 +56,6 @@ public partial class MainView : UserControl
         string json = JsonConvert.SerializeObject(_data,Formatting.Indented);
         File.WriteAllText(_filePath, json);
     }
-
     // v==========v Add new game Flyout Functions v==========v
 
     private void NewGame_Add()
@@ -80,10 +79,7 @@ public partial class MainView : UserControl
             }
         }
     }
-    private void NewGame_Cancel()
-    {
-        NewGameInput.Text = null;
-    }
+    
     private void NewGame_KeyDown(object? sender, KeyEventArgs e)
     {
         if(e.Key == Key.Enter){ NewGame_Add(); e.Handled = true; }
@@ -93,6 +89,24 @@ public partial class MainView : UserControl
 
     private void NewGameCancel_Button(object sender, RoutedEventArgs args) => NewGame_Cancel();
     private void NewGameCancel_CloseFlyout(object? sender, EventArgs args) => NewGame_Cancel();
+    private void NewGame_Cancel()
+    {
+        NewGameInput.Text = null;
+    }
+
+//  v===v===v===v===v Delete Game v===v===v===v===v
+    private void DelGame_ContextMenu(object sender, RoutedEventArgs e)
+    {
+        MenuItem game = sender as MenuItem;
+        Game gameDel = game.Tag as Game;
+        DeletionWarning(gameDel);
+    }
+    private void DelGame_Button(object sender, RoutedEventArgs e)
+    {
+        Button game = sender as Button;
+        Game gameDel = game.Tag as Game;
+        DeletionWarning(gameDel);
+    }
 
 // v==============v Check for duplicates v==============v
     private bool IsUniqueGame(string newInput)
@@ -102,7 +116,24 @@ public partial class MainView : UserControl
                 return false;
         return true;
     }
-   
+// v==========v Close Tab v==========v
+    private void CloseTab(string TabName)
+    {
+        Game tabToClose = null;
+        foreach(Game tab in GamesTabControl.Items.OfType<Game>())
+        {
+            if(tab.Title == TabName)
+            {
+                tabToClose = tab;
+                break;
+            }
+        }
+        if(tabToClose != null)
+        {
+            GamesTabControl.Items.Remove(tabToClose);
+        }
+    }
+
 // v=========v Warnings v=========v
 
     private void ShowWarning(string message, Control element)
@@ -121,7 +152,54 @@ public partial class MainView : UserControl
         timer.Start();
     }
 
-// v===============v Deselect v===============v
+    private void DeletionWarning(object toDelete)
+    {
+        string toDel_Named = "";
+        string toDel_Box = "";
+        switch (toDelete)
+        {           
+            case Game game: //If we are deleting a game from the Games List
+                toDel_Named = game.Title;
+                toDel_Box = "Games";
+                break;
+            case Board board:
+                toDel_Named = board.Name;
+                toDel_Box = "";
+                break;
+        }
+        Popup_Warning_Text.Text = "Are you sure you want to delete " + toDel_Named + " from " + toDel_Box + "?";
+        Confirm_Delete.Tag = toDelete;
+        Alert_Popup.IsOpen = true;
+
+    }
+    // Delete Warning Popup Buttons
+
+    private void Confirm_Deletion(object sender, RoutedEventArgs e)
+    {
+        object objToDel = ((Control)sender).Tag;
+        switch (objToDel)
+        {
+            case Game game:
+                if (IsTabOpen(game.Title)) CloseTab(game.Title);
+                _data.Games.Remove(game);
+                Debug.WriteLine(game.Title);
+                break;
+            case Board board:
+
+                break;
+        }
+        SaveData();
+        ResetPopup();
+    }
+    private void Cancel_Deletion(object sender, RoutedEventArgs e) => ResetPopup();
+    private void Popup_Closed(object sender, EventArgs e) => ResetPopup();
+    private void ResetPopup()
+    {
+        Alert_Popup.IsOpen = false;
+        Popup_Warning_Text.Text = "";
+        Confirm_Delete.Tag = null;
+    }
+    // v===============v Deselect v===============v
 
     private void Deselect_Game(object? sender, PointerPressedEventArgs e){ DeselectListItem(sender, GamesList); }
     private void Deselect_Board(object? sender, PointerPressedEventArgs e)
@@ -172,16 +250,10 @@ public partial class MainView : UserControl
     {
         if (IsTabOpen(selectedGame.Title))
         {
-            Debug.WriteLine("Tab was apparently open I guess");
             return;
         }
         else
         {
-            Debug.WriteLine("Trying to Open new Tab");
-            //TabItem newTab = new TabItem();
-            //newTab.Header = selectedGame.Title;
-            //newTab.Content = selectedGame;
-            //GamesTabControl.Items.Add(newTab);
             GamesTabControl.Items.Add(selectedGame);
         }
     }
@@ -199,13 +271,9 @@ public partial class MainView : UserControl
         }
         return false;
     }
-//  v===v===v===v===v Delete Game v===v===v===v===v
-    private void DelGame_Button(object? sender, RoutedEventArgs e)
-    {
 
-    }
 
-    // v===v===v===v===v===v Board Options v===v===v===v===v===v
+// v===v===v===v===v===v Board Options v===v===v===v===v===v
     private void NewBoard_KeyDown(object? sender, KeyEventArgs e)
     {
         TextBox input = sender as TextBox;
