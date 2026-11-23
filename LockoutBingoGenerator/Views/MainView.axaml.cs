@@ -56,7 +56,8 @@ public partial class MainView : UserControl
         string json = JsonConvert.SerializeObject(_data,Formatting.Indented);
         File.WriteAllText(_filePath, json);
     }
-    // v==========v Add new game Flyout Functions v==========v
+
+    // v==========v==========v==========v Add New Game Options v==========v==========v==========v
 
     private void NewGame_Add()
     {
@@ -69,9 +70,11 @@ public partial class MainView : UserControl
         {
             if (IsUniqueGame(NewGameInput.Text))
             {
-                _data.Games.Add(new Game { Title = NewGameInput.Text });
+                _data.Games.Add(new Game { Title = NewGameInput.Text, Boards = new ObservableCollection<Board>() });
                 SaveData();
                 NewGameInput.Text = "";
+                ((Flyout)New_Game_Button.Flyout).Hide();
+
             }
             else
             {
@@ -83,18 +86,19 @@ public partial class MainView : UserControl
     private void NewGame_KeyDown(object? sender, KeyEventArgs e)
     {
         if(e.Key == Key.Enter){ NewGame_Add(); e.Handled = true; }
-        if(e.Key == Key.Escape){ NewGame_Cancel(); e.Handled = true; }
+        if(e.Key == Key.Escape){ NewGame_CloseFlyout(); e.Handled = true; }
     }    
     private void NewGameAdd_Button(object sender, RoutedEventArgs args) => NewGame_Add();
 
-    private void NewGameCancel_Button(object sender, RoutedEventArgs args) => NewGame_Cancel();
-    private void NewGameCancel_CloseFlyout(object? sender, EventArgs args) => NewGame_Cancel();
-    private void NewGame_Cancel()
+    private void NewGameCancel_Button(object sender, RoutedEventArgs args) => NewGame_CloseFlyout();
+    private void NewGameCancel_CloseFlyout(object? sender, EventArgs args) => NewGame_CloseFlyout();
+    private void NewGame_CloseFlyout()
     {
-        NewGameInput.Text = null;
+        NewGameInput.Text = "";
+        ((Flyout)New_Game_Button.Flyout).Hide();
     }
 
-//  v===v===v===v===v Delete Game v===v===v===v===v
+//  v===v===v===v===v===v===v===v===v Delete Game v===v===v===v===v===v===v===v===v
     private void DelGame_ContextMenu(object sender, RoutedEventArgs e)
     {
         MenuItem game = sender as MenuItem;
@@ -107,6 +111,55 @@ public partial class MainView : UserControl
         Game gameDel = game.Tag as Game;
         DeletionWarning(gameDel);
     }
+
+    // v=====v=====v=====v=====v=====v=====v=====v=====v Add Board v=====v=====v=====v=====v=====v=====v=====v=====v
+    private void NewBoard_KeyDown(object? sender, KeyEventArgs e)
+    {
+        TextBox input = sender as TextBox;
+        string newBoard = input.Text;
+        if (sender is Control { DataContext: Game game })
+        {
+            if (e.Key == Key.Enter) { NewBoard_Add(newBoard, game, input); e.Handled = true; }
+        }
+        if (e.Key == Key.Escape) { NewBoard_CloseFlyout(input); e.Handled = true; }
+    }
+    private void NewBoardAdd_Button(object sender, RoutedEventArgs args)
+    {
+        TextBox input = ((Button)sender).Tag as TextBox;
+        string newBoard = input.Text;
+        if (sender is Control { DataContext: Game game }) { NewBoard_Add(newBoard, game, input); }
+        
+    }
+    private void NewBoardCancel_Button(object sender, RoutedEventArgs args)
+    {
+        TextBox input = ((Button)sender).Tag as TextBox;
+        NewBoard_CloseFlyout(input);
+    }
+    private void NewBoardCancel_CloseFlyout(object? sender, EventArgs args) 
+    {
+        Flyout flyout = (Flyout)sender;
+        // check if sender is flyout
+        //Check the content has a Control: stackpanel, grid, border, or something else of the sort
+        //Check if the "Control" Has the tag relating to out Textbox, and name it "input"
+        if(sender is Flyout { Content: Control{ Tag: TextBox input } })
+        {
+            NewBoard_CloseFlyout(input);
+        }
+
+    }
+    private void NewBoard_Add(string newBoard, Game game, TextBox input)
+    {
+        game.Boards ??= new ObservableCollection<Board>();
+        game.Boards.Add(new Board { Name = newBoard }); 
+        SaveData();
+        NewBoard_CloseFlyout(input);
+    }
+    private void NewBoard_CloseFlyout(TextBox input)
+    {
+        input.Text = "";
+        ((Button)input.Tag).Flyout.Hide();
+    }
+
 
 // v==============v Check for duplicates v==============v
     private bool IsUniqueGame(string newInput)
@@ -167,7 +220,10 @@ public partial class MainView : UserControl
                 toDel_Box = "";
                 break;
         }
-        Popup_Warning_Text.Text = "Are you sure you want to delete " + toDel_Named + " from " + toDel_Box + "?";
+        Popup_Warning_Text.Text = "Are you sure you want to delete\n";
+        Popup_Warning_Text.Text += toDel_Named + " from " + toDel_Box + "?"; 
+        Popup_Warning_Text2.Text = "This will remove " + toDel_Named + "\n";
+        Popup_Warning_Text2.Text += "and ALL of it's data!";
         Confirm_Delete.Tag = toDelete;
         Alert_Popup.IsOpen = true;
 
@@ -199,7 +255,7 @@ public partial class MainView : UserControl
         Popup_Warning_Text.Text = "";
         Confirm_Delete.Tag = null;
     }
-    // v===============v Deselect v===============v
+    // v===============v===============v Deselect v===============v===============v
 
     private void Deselect_Game(object? sender, PointerPressedEventArgs e){ DeselectListItem(sender, GamesList); }
     private void Deselect_Board(object? sender, PointerPressedEventArgs e)
@@ -226,7 +282,6 @@ public partial class MainView : UserControl
             list.SelectedItem = null;
         }
     }
-// v===v===v===v===v===v===v===v Context Menu v===v===v===v===v===v===v===v
 // v===v===v===v===v Open New Tab v===v===v===v===v
 
     private void OpenTab_DoublePress(object? sender, RoutedEventArgs e)
@@ -274,52 +329,7 @@ public partial class MainView : UserControl
 
 
 // v===v===v===v===v===v Board Options v===v===v===v===v===v
-    private void NewBoard_KeyDown(object? sender, KeyEventArgs e)
-    {
-        TextBox input = sender as TextBox;
-        string newBoard = input.Text;
-        if (sender is Control { DataContext: Game game })
-        {
-            if (e.Key == Key.Enter) { NewBoard_Add(newBoard, game, input); e.Handled = true; }
-        }
-        if (e.Key == Key.Escape) { NewBoard_Cancel(input); e.Handled = true; }
-    }
-    private void NewBoardAdd_Button(object sender, RoutedEventArgs args)
-    {
-        TextBox input = ((Button)sender).Tag as TextBox;
-        string newBoard = input.Text;
-        if (sender is Control { DataContext: Game game }) { NewBoard_Add(newBoard, game, input); }
-        
-    }
-    private void NewBoardCancel_Button(object sender, RoutedEventArgs args)
-    {
-        TextBox input = ((Button)sender).Tag as TextBox;
-        NewBoard_Cancel(input);
-    }
-    private void NewBoardCancel_CloseFlyout(object? sender, EventArgs args) 
-    {
-        Flyout flyout = (Flyout)sender;
-        // check if sender is flyout
-        //Check the content has a Control: stackpanel, grid, border, or something else of the sort
-        //Check if the "Control" Has the tag relating to out Textbox, and name it "input"
-        if(sender is Flyout { Content: Control{ Tag: TextBox input } })
-        {
-            NewBoard_Cancel(input);
-        }
-
-    }
-//  v===v===v===v 
-    private void NewBoard_Add(string newBoard, Game game, TextBox input)
-    {
-        game.Boards ??= new ObservableCollection<Board>();
-        game.Boards.Add(new Board { Name = newBoard }); 
-        input.Text = "";
-        SaveData();
-    }
-    private void NewBoard_Cancel(TextBox input)
-    {
-        input.Text = "";
-    }
+    
 }
 
 

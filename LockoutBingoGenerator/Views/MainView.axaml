@@ -24,7 +24,7 @@
                     <SolidColorBrush x:Key="Border_Hover">Cyan</SolidColorBrush>
                     <SolidColorBrush x:Key="Border_Selected">LightSkyBlue</SolidColorBrush>
 
-
+                    <SolidColorBrush x:Key="BG_Warning_Popup">#ffcccc</SolidColorBrush>
                     <!-- Overall Color Palette -->
                     <SolidColorBrush x:Key="BG_Tabs">#ccffff</SolidColorBrush>
                     <SolidColorBrush x:Key="BG_Main">#ccffff</SolidColorBrush>
@@ -42,6 +42,7 @@
                     <SolidColorBrush x:Key="Border_Selected">LightSkyBlue</SolidColorBrush>
                     <BoxShadows x:Key="ButtonShadow">inset 0 -2 5 2 #80002222</BoxShadows>
 
+                    <SolidColorBrush x:Key="BG_Warning_Popup">#282222</SolidColorBrush>
                     <!-- Overall Color Palette -->
                     <SolidColorBrush x:Key="BG_Tabs">#161621</SolidColorBrush>    
                     <SolidColorBrush x:Key="BG_Main">#222228</SolidColorBrush>
@@ -176,14 +177,33 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="CornerRadius" Value="5"/>
         </Style>
+
+<!-- v=======v=======v=======v=======v Delete Button Styles v=======v=======v=======v=======v -->
+
         <Style Selector="Button.Del">
             <Setter Property="Background" Value="Red"/>
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="BorderBrush" Value="#ffaaaa"/>
                 <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="3"/>
+                <Setter Property="CornerRadius" Value="2"/>
                 <Setter Property="BoxShadow" Value="inset -1 -1 8 0 #80000000"/>
             </Style>
+        </Style>
+        <Style Selector="Button.DelList">
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Width" Value="25"/>
+            <Setter Property="Margin" Value="0 0 5 0"/>
+            <Setter Property="IsVisible" Value="{Binding $parent[ListBoxItem].IsSelected}"/>
+            <Setter Property="Padding" Value="0"/>
+
+        </Style>
+        <Style Selector="Button.DelConfirm">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
     </UserControl.Styles>
@@ -210,7 +230,8 @@
             <Border Classes="ListBorder"
                     Grid.Row="1">
                 <Grid Margin="5" RowDefinitions="auto,*">
-                    <Button Content="New Game" FontSize="15" 
+                    <Button x:Name="New_Game_Button"
+                            Content="New Game" FontSize="15" 
                             MinHeight="25" HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
@@ -230,9 +251,8 @@
                                         <TextBox x:Name="NewGameInput"
                                                     Foreground="Black" Background="LightCyan"
                                                     HorizontalContentAlignment="Left"
-                                                    KeyDown="NewGame_KeyDown">
-                                                            
-                                        </TextBox>
+                                                    KeyDown="NewGame_KeyDown"
+                                                    Tag="{Binding #New_Game_Button}"/>
 
                                     </StackPanel>
                                     <Grid>
@@ -286,12 +306,8 @@
                                                        TextWrapping="Wrap"
                                                        VerticalAlignment="Center"
                                                        Margin="5 0 0 0"/>
-                                            <Button Grid.Column="1" Classes="Del"
-                                                    Content="✕" VerticalContentAlignment="Center"
-                                                    HorizontalContentAlignment="Center"
-                                                    Height="25" Width="25" Padding="0"
-                                                    BorderBrush="#ffaaaa" CornerRadius="2"
-                                                    Margin="0 0 5 0"
+                                            <Button Grid.Column="1" Classes="Del DelList"
+                                                    Content="✕" 
                                                     Click="DelGame_Button"
                                                     Tag="{Binding}">
                                             </Button>
@@ -338,7 +354,8 @@
                                 <Border Classes="ListBorder"
                                         Grid.Row="1">
                                     <Grid Margin="5" RowDefinitions="auto,*">
-                                        <Button Grid.Row="0" Content="New Board" 
+                                        <Button x:Name="New_Board_Button"
+                                                Grid.Row="0" Content="New Board" 
                                                 HorizontalAlignment="Stretch"
                                                 HorizontalContentAlignment="Center"
                                                 Margin="0 0 0 3">
@@ -354,7 +371,7 @@
                                                             <TextBox x:Name="NewBoardInput"
                                                                         Foreground="Black" Background="LightCyan"
                                                                         HorizontalContentAlignment="Left"
-                                                                        KeyDown="NewBoard_KeyDown">
+                                                                        KeyDown="NewBoard_KeyDown" Tag="{Binding #New_Board_Button}">
                                                             
                                                             </TextBox>
 
@@ -387,8 +404,9 @@
                                             </ListBox.Styles>
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="local:Board">
-                                                    <Grid>
+                                                    <Grid ColumnDefinitions="*,auto">
                                                         <TextBlock Text="{Binding Name}"
+
                                                                    VerticalAlignment="Center"
                                                                    Margin="5 0 0 0"/>                                    
     
@@ -403,10 +421,13 @@
                     </Grid>
                 </DataTemplate>
             </TabControl.ContentTemplate>
-            <TabItem Header="Preview">
-                <TabItem.Content>
-                    <local:Game/>
-                </TabItem.Content>
+            <TabItem Header="Preview"
+                     IsVisible="{x:Static Design.IsDesignMode}">
+                <local:Game>
+                    <local:Game.Boards>
+                        <local:Board Name="ExampleBoard"/>
+                    </local:Game.Boards>    
+                </local:Game>
             </TabItem>
         </TabControl>
 
@@ -426,22 +447,24 @@
                PlacementTarget="{Binding #MainGrid}"
                IsLightDismissEnabled="True"
                Closed="Popup_Closed">
-            <Border x:Name="Alert_Popup_Border">
-                <Grid MinHeight="100" RowDefinitions="2*,*"
+            <Border x:Name="Alert_Popup_Border" BorderBrush="Red"
+                    BorderThickness="2" CornerRadius="2">
+                <Grid MinHeight="100" RowDefinitions="*,*,*"
                       MinWidth="100" ColumnDefinitions="*,*"
-                      Background="{DynamicResource BG_Tabs}">
+                      Background="{DynamicResource BG_Warning_Popup}">
                 <!-- "Are you sure you want to delete [Game] From [List]? -->
-                    <TextBlock x:Name="Popup_Warning_Text" Grid.Row="0" Grid.ColumnSpan="2"/>
-
+                    <TextBlock x:Name="Popup_Warning_Text" Grid.Row="0" Grid.ColumnSpan="2"
+                               TextAlignment="Center" Margin="5"/>
+                    <TextBlock x:Name="Popup_Warning_Text2" Grid.Row="1" Grid.ColumnSpan="2"
+                               Foreground="Red" TextAlignment="Center" Margin="5"/>
                     <Button x:Name="Cancel_Delete" 
-                            Grid.Row="1" Grid.Column="0"
+                            Grid.Row="2" Grid.Column="0"
                             Content="Cancel" Margin="5"
                             HorizontalAlignment="Center"
                             Click="Cancel_Deletion"/>
-                    <Button x:Name="Confirm_Delete" 
-                            Grid.Row="1" Grid.Column="1"
-                            Content="Delete" Margin="5"
-                            HorizontalAlignment="Center"
+                    <Button x:Name="Confirm_Delete" Classes="Del DelConfirm" 
+                            Grid.Row="2" Grid.Column="1"
+                            Content="Delete"
                             Click="Confirm_Deletion"/>
                     
                 </Grid>
