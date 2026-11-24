@@ -59,7 +59,37 @@
             -->
 
     <UserControl.Styles>
-        <!-- TabItem Styles -->
+
+    <!-- v=====v=====v=====v Individual Section v=====v=====v=====v -->
+        <Style Selector="Grid.List_Section">
+            <Setter Property="Margin" Value="10 5 10 20"/>
+            
+            <Style Selector="^ > Label">
+                <Setter Property="Margin" Value="10 0 0 0"/>
+            </Style>
+
+            <Style Selector="^ Border.ListBorder">
+                <Setter Property="BorderBrush" Value="LightGray"/>
+                <Setter Property="BorderThickness" Value="2"/>
+                <Setter Property="CornerRadius" Value="5"/>
+                
+                <Style Selector="^ > Grid">
+                    <Setter Property="Margin" Value="5"/>
+
+                    <Style Selector="^ > Button">
+                        <Setter Property="FontSize" Value="15"/>
+                        <Setter Property="MinHeight" Value="25"/>
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        <Setter Property="Padding" Value="0 5"/>
+                        <Setter Property="Margin" Value="0 0 0 3"/>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+
+        <!-- v====v====v====v TabItem Styles v====v====v====v -->
         <Style Selector="TabItem">
             <Setter Property="BorderBrush" Value="{DynamicResource Border_Normal}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -97,13 +127,12 @@
                 </Style>
             </Style>
         </Style>
-
         <Style Selector="TabControl">
-            
             <Style Selector="^ /template/ ContentPresenter#PART_SelectedContentHost">
                 <Setter Property="BorderBrush" Value="White"/>
                 <Setter Property="BorderThickness" Value="0"/>
-            </Style>
+            </Style>                       
+
             <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter">
                 <Setter Property="Margin" Value="0"/>
             </Style>
@@ -119,6 +148,7 @@
         <Style Selector="ListBoxItem">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Background" Value="#333342"/>
+            <Setter Property="Margin" Value="0 0 0 3"/>
         </Style>
         <Style Selector="ListBoxItem Label">
             <Setter Property="Foreground" Value="LightCyan"/>
@@ -168,17 +198,15 @@
         </Style>
         <!-- ===== Lists ===== -->
         <!-- Header -->
-        <Style Selector="Label.ListHeader">
+        <!--<Style Selector="Label.ListHeader">
             <Setter Property="Margin" Value="10 0 0 0"/>
-        </Style>
-        <!-- Border -->
-        <Style Selector="Border.ListBorder">
-            <Setter Property="BorderBrush" Value="LightGray"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="CornerRadius" Value="5"/>
-        </Style>
+        </Style>-->
 
-<!-- v=======v=======v=======v=======v Delete Button Styles v=======v=======v=======v=======v -->
+    <!-- v====v====v====v List Border v====v====v====v -->
+
+        
+
+    <!-- v=======v=======v Delete Button Styles v=======v=======v -->
 
         <Style Selector="Button.Del">
             <Setter Property="Background" Value="Red"/>
@@ -199,7 +227,7 @@
             <Setter Property="Margin" Value="0 0 5 0"/>
             <Setter Property="IsVisible" Value="{Binding $parent[ListBoxItem].IsSelected}"/>
             <Setter Property="Padding" Value="0"/>
-
+            <Setter Property="Content" Value="✕"/>
         </Style>
         <Style Selector="Button.DelConfirm">
             <Setter Property="Margin" Value="5"/>
@@ -222,20 +250,16 @@
 
 <!-- v===v===v===v===v===v===v Games Section v===v===v===v===v===v===v -->    
         <!-- List of Games -->
-        <Grid Margin="10 5 10 20" Grid.Column="0"
+        <Grid Classes="List_Section" Margin="10 5 10 20" Grid.Column="0"
                 RowDefinitions="auto,*">
             <Label Content="Games"
                     Classes="ListHeader"/>
 
             <Border Classes="ListBorder"
                     Grid.Row="1">
-                <Grid Margin="5" RowDefinitions="auto,*">
+                <Grid RowDefinitions="auto,*">
                     <Button x:Name="New_Game_Button"
-                            Content="New Game" FontSize="15" 
-                            MinHeight="25" HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center"
-                            Padding="0 5" Margin="0 0 0 3">
+                            Content="New Game">
                         <Button.Flyout>
                             <Flyout Placement="Bottom"
                                     Closed="NewGameCancel_CloseFlyout">
@@ -307,7 +331,7 @@
                                                        VerticalAlignment="Center"
                                                        Margin="5 0 0 0"/>
                                             <Button Grid.Column="1" Classes="Del DelList"
-                                                    Content="✕" 
+                                                     
                                                     Click="DelGame_Button"
                                                     Tag="{Binding}">
                                             </Button>
@@ -326,8 +350,8 @@
         <GridSplitter Grid.Column="1"
                       ResizeDirection="Columns"
                       Background="Transparent"
-                      Width="20" ZIndex="1"/>
-        <Border Grid.Column="1"
+                      Width="20" ZIndex="2"/>
+        <Border Classes="GridSplitterLine" Grid.Column="1"
                 Background="{DynamicResource TabBorder}"
                 Width="2" ZIndex="1"/>
 
@@ -348,17 +372,14 @@
                             RowDefinitions="auto,*">
                         <Grid Grid.Row="0" Background="{DynamicResource TabBorder}" Height="2"/>
                         <Grid Grid.Row="1" ColumnDefinitions="*,*">
-                            <Grid Grid.Column="0" RowDefinitions="auto,*" 
-                                    Margin="10 5 10 20">
+                            <Grid Classes="List_Section" 
+                                  Grid.Column="0" RowDefinitions="auto,*" >
                                 <Label Content="Boards" Classes="ListHeader" Grid.Row="0"/>
                                 <Border Classes="ListBorder"
                                         Grid.Row="1">
                                     <Grid Margin="5" RowDefinitions="auto,*">
                                         <Button x:Name="New_Board_Button"
-                                                Grid.Row="0" Content="New Board" 
-                                                HorizontalAlignment="Stretch"
-                                                HorizontalContentAlignment="Center"
-                                                Margin="0 0 0 3">
+                                                Grid.Row="0" Content="New Board">
                                             <Button.Flyout>
                                                 <Flyout Closed="NewBoardCancel_CloseFlyout">
                                                     <StackPanel Orientation="Vertical"
@@ -406,9 +427,11 @@
                                                 <DataTemplate x:DataType="local:Board">
                                                     <Grid ColumnDefinitions="*,auto">
                                                         <TextBlock Text="{Binding Name}"
-
+                                                                   Grid.Column="0"
                                                                    VerticalAlignment="Center"
-                                                                   Margin="5 0 0 0"/>                                    
+                                                                   Margin="5 0 0 0"/>
+                                                        <Button Classes="Del DelList"
+                                                                Grid.Column="1"/>
     
                                                     </Grid>
                                                 </DataTemplate>
@@ -416,6 +439,18 @@
                                         </ListBox>
                                     </Grid>
                                 </Border>
+                            </Grid>
+                            <Grid Classes="List_Section" Grid.Column="1"
+                                RowDefinitions="auto,*">
+                                <Label x:Name="Goals_List_Label"
+                                       Grid.Row="0" Content="Goals"/>
+                                <Border Classes="ListBorder"
+                                        Grid.Row="1">
+                                    <Grid>
+                                        
+                                    </Grid>
+                                </Border>
+                                
                             </Grid>
                         </Grid>    
                     </Grid>
