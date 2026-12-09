@@ -28,8 +28,7 @@ public partial class MainView : UserControl
     {
         InitializeComponent();
         LoadData();
-        GamesList.ItemsSource = _data.Games;
-        
+        GamesList.ItemsSource = _data.SortedGames;
     }
 //  v============v Save and Load Data v============v
 
@@ -38,11 +37,11 @@ public partial class MainView : UserControl
         if (File.Exists(_filePath))
         {
             string json = File.ReadAllText(_filePath);
-            _data = JsonConvert.DeserializeObject<StorageData>(json);
+            _data = JsonConvert.DeserializeObject<StorageData>(json) ?? new StorageData();
         }
         else
         {
-            _data = new StorageData { Games = new ObservableCollection<Game>() };
+            _data = new StorageData();
         }
     }
 
@@ -54,15 +53,18 @@ public partial class MainView : UserControl
             return;
         }
         string json = JsonConvert.SerializeObject(_data,Formatting.Indented);
-        File.WriteAllText(_filePath, json);
+            File.WriteAllText(_filePath, json);
     }
+
+
+    // ||||||||||||||||||||||||||||||||||||||||| The functions for Games_List_Section ||||||||||||||||||||||||||||||||||||||||| //
 
     // v==========v==========v==========v Add New Game Options v==========v==========v==========v
 
     private void NewGame_Add()
     {
-        string inputText = NewGameInput.Text;
-        if(inputText == null)
+        string inputText = NewGameInput.Text.Trim();
+        if (inputText == null || inputText == "")
         {
             ShowWarning("Field is empty", NewGameInput);
         }
@@ -112,6 +114,33 @@ public partial class MainView : UserControl
         DeletionWarning(gameDel);
     }
 
+    private void SelectGame(object sender, RoutedEventArgs e) 
+    {
+        e.Handled = true;
+        //Debug.WriteLine(_data.ViewedGame.Title);
+        Control selectedItem = sender as Control;
+        Game gameSelection = selectedItem.Tag as Game;
+        _data.ViewedGame = gameSelection;
+        //_data.SelectGame(gameSelection);
+        Debug.WriteLine(_data.ViewedGame.Title);
+        Debug.WriteLine(gameSelection.Title);
+        BoardsList_Game.Content = gameSelection.Title;
+        BoardsList.ItemsSource = _data.ViewedGame.SortedBoards;
+        SaveData();
+    }
+    //private void SelectGame_ContextMenu(object sender, RoutedEventArgs e)
+    //{
+    //    _data.SelectedGame = (Game)((MenuItem)sender).Tag;
+    //}
+    //private void SelectGame_DoublePress(object sender, RoutedEventArgs e)
+    //{
+
+    //    _data.SelectedGame = (Game)sender;
+
+    //}
+    // ||||||||||||||||||||||||||||||||||||||||| The functions for Games_List_View ||||||||||||||||||||||||||||||||||||||||| //
+
+
     // v=====v=====v=====v=====v=====v=====v=====v=====v Add Board v=====v=====v=====v=====v=====v=====v=====v=====v
     private void NewBoard_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -159,6 +188,16 @@ public partial class MainView : UserControl
         input.Text = "";
         ((Button)input.Tag).Flyout.Hide();
     }
+    private void SelectBoard(object sender, RoutedEventArgs e)
+    {
+        
+    }
+
+    //Filter
+    public void FilterGames(object sender, RoutedEventArgs e) 
+    {
+        _data.FilterGames(Game_Search.Text);
+    }
 
 
 // v==============v Check for duplicates v==============v
@@ -169,23 +208,7 @@ public partial class MainView : UserControl
                 return false;
         return true;
     }
-// v==========v Close Tab v==========v
-    private void CloseTab(string TabName)
-    {
-        Game tabToClose = null;
-        foreach(Game tab in GamesTabControl.Items.OfType<Game>())
-        {
-            if(tab.Title == TabName)
-            {
-                tabToClose = tab;
-                break;
-            }
-        }
-        if(tabToClose != null)
-        {
-            GamesTabControl.Items.Remove(tabToClose);
-        }
-    }
+
 
 // v=========v Warnings v=========v
 
@@ -228,22 +251,22 @@ public partial class MainView : UserControl
         Alert_Popup.IsOpen = true;
 
     }
-    // Delete Warning Popup Buttons
+    // Deletion Warning Popup Buttons
 
     private void Confirm_Deletion(object sender, RoutedEventArgs e)
     {
         object objToDel = ((Control)sender).Tag;
-        switch (objToDel)
-        {
-            case Game game:
-                if (IsTabOpen(game.Title)) CloseTab(game.Title);
-                _data.Games.Remove(game);
-                Debug.WriteLine(game.Title);
-                break;
-            case Board board:
+        //switch (objToDel)
+        //{
+        //    case Game game:
+        //        if (IsTabOpen(game.Title)) CloseTab(game.Title);
+        //        _data.Games.Remove(game);
+        //        Debug.WriteLine(game.Title);
+        //        break;
+        //    case Board board:
 
-                break;
-        }
+        //        break;
+        //}
         SaveData();
         ResetPopup();
     }
@@ -255,81 +278,8 @@ public partial class MainView : UserControl
         Popup_Warning_Text.Text = "";
         Confirm_Delete.Tag = null;
     }
-    // v===============v===============v Deselect v===============v===============v
+    // v===v===v===v===v===v Board Options v===v===v===v===v===v
 
-    private void Deselect_Game(object? sender, PointerPressedEventArgs e){ DeselectListItem(sender, GamesList); }
-    private void Deselect_Board(object? sender, PointerPressedEventArgs e)
-    {
-        MenuItem clickedItem = sender as MenuItem;
-        if (clickedItem == null)
-        {
-
-        }
-    }
-    private void Deselect_Goal(object? sender, PointerPressedEventArgs e)
-    {
-        MenuItem clickedItem = sender as MenuItem;
-        if (clickedItem == null)
-        {
-
-        }
-    }
-    private void DeselectListItem(object? sender, ListBox list)
-    {
-        MenuItem clickedItem = sender as MenuItem;
-        if (clickedItem == null)
-        {
-            list.SelectedItem = null;
-        }
-    }
-// v===v===v===v===v Open New Tab v===v===v===v===v
-
-    private void OpenTab_DoublePress(object? sender, RoutedEventArgs e)
-    {
-        Debug.WriteLine("Double Clicked");
-
-        if (GamesList.SelectedItem is Game game)
-        {
-            OpenNewTab(game);
-        }
-    }
-    private void OpenTab_ContextMenu(object? sender, RoutedEventArgs e)
-    {
-        Debug.WriteLine("Right-Click Menu");
-
-        MenuItem selectedGame = sender as MenuItem;
-        Game game = selectedGame.Tag as Game;
-        OpenNewTab(game);
-    }
-    private void OpenNewTab(Game selectedGame)
-    {
-        if (IsTabOpen(selectedGame.Title))
-        {
-            return;
-        }
-        else
-        {
-            GamesTabControl.Items.Add(selectedGame);
-        }
-    }
-    private bool IsTabOpen(string tabName)
-    {
-        Debug.WriteLine("tab name: " + tabName);
-        foreach(Game tab in GamesTabControl.Items.OfType<Game>())
-        {
-            Debug.WriteLine(tab.Title);
-            if (tab.Title == tabName)
-            {
-                return true;
-            }
-            Debug.WriteLine(tab.Title);
-        }
-        return false;
-    }
-
-
-// v===v===v===v===v===v Board Options v===v===v===v===v===v
-    
 }
 
 

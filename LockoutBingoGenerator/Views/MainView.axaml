@@ -3,12 +3,13 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:LockoutBingoGenerator.ViewModels"
-             xmlns:local="using:LockoutBingoGenerator.Models"
+             xmlns:data="using:LockoutBingoGenerator.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="LockoutBingoGenerator.Views.MainView"
              MinWidth="800"
 		     MinHeight="450"
-             Background="#222228">
+             Background="#222228"
+             x:DataType="data:StorageData">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -88,7 +89,7 @@
                 </Style>
             </Style>
         </Style>
-
+        
         <!-- v====v====v====v TabItem Styles v====v====v====v -->
         <Style Selector="TabItem">
             <Setter Property="BorderBrush" Value="{DynamicResource Border_Normal}"/>
@@ -179,8 +180,19 @@
         <!-- Text Box -->
         <Style Selector="TextBox">
             <Setter Property="Background" Value="LightCyan"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Padding" Value="5 3 3 3"/>
+            <Setter Property="CaretBrush" Value="Black"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="Black"/>
+            </Style>
             <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
-                <Setter Property="Background" Value="LightCyan"/>   
+                <Setter Property="Background" Value="LightCyan"/>
+            </Style>
+
+            <Style Selector="^:focus">
+                <Setter Property="Foreground" Value="Black"/>    
             </Style>
             <Style Selector="^:focus /template/ Border#PART_BorderElement">
                 <Setter Property="Background" Value="LightCyan"/>
@@ -233,6 +245,11 @@
             <Setter Property="Margin" Value="5"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
 
     </UserControl.Styles>
 <!-- v===v===v===v===v===v===v===v ================== v===v===v===v===v===v===v===v -->    
@@ -246,7 +263,7 @@
 <!-- v===v===v===v===v===v===v===v ================== v===v===v===v===v===v===v===v -->    
 
     <Grid x:Name="MainGrid" Background="{DynamicResource BG_Main}" 
-          ColumnDefinitions="*,3,2*,auto">
+          ColumnDefinitions="*,3,*,3,*,auto">
 
 <!-- v===v===v===v===v===v===v Games Section v===v===v===v===v===v===v -->    
         <!-- List of Games -->
@@ -258,71 +275,81 @@
             <Border Classes="ListBorder"
                     Grid.Row="1">
                 <Grid RowDefinitions="auto,*">
-                    <Button x:Name="New_Game_Button"
-                            Content="New Game">
-                        <Button.Flyout>
-                            <Flyout Placement="Bottom"
-                                    Closed="NewGameCancel_CloseFlyout">
-                                <Flyout.FlyoutPresenterTheme>
+                    <Grid ColumnDefinitions="auto,*" Margin="0 0 0 3">
+                        <Button x:Name="New_Game_Button" Grid.Column="0"
+                                Content="+" Width="25" Height="25" Padding="1 -5 0 0" 
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                FontSize="25" Margin="2 0 5 0"
+                                Classes="AddButton">
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight"
+                                        Closed="NewGameCancel_CloseFlyout">
+                                    <Flyout.FlyoutPresenterTheme>
                                                      
-                                </Flyout.FlyoutPresenterTheme>
-                                <StackPanel Orientation="Vertical">
-                                    <StackPanel Background="Transparent"
-                                        ClipToBounds="False"
-                                        Orientation="Horizontal">
-                                        <Label Content="Add New Game:" Padding="0 7 0 0"
-                                                Foreground="LightCyan"/>
-                                        <TextBox x:Name="NewGameInput"
-                                                    Foreground="Black" Background="LightCyan"
-                                                    HorizontalContentAlignment="Left"
-                                                    KeyDown="NewGame_KeyDown"
-                                                    Tag="{Binding #New_Game_Button}"/>
+                                    </Flyout.FlyoutPresenterTheme>
+                                    <StackPanel Orientation="Vertical">
+                                        <StackPanel Background="Transparent"
+                                            ClipToBounds="False"
+                                            Orientation="Horizontal">
+                                            <Label Content="Add New Game:" Padding="0 7 0 0"
+                                                    Foreground="LightCyan" Classes="Text_Input"/>
+                                            <TextBox x:Name="NewGameInput"
+                                                        Foreground="Black" Background="LightCyan"
+                                                        HorizontalContentAlignment="Left"
+                                                        KeyDown="NewGame_KeyDown"
+                                                        Tag="{Binding #New_Game_Button}"/>
 
-                                    </StackPanel>
-                                    <Grid>
-                                        <Button Content="Clear" Background="#ff9999"
-                                            HorizontalAlignment="Left"
-                                            HorizontalContentAlignment="Center"
-                                            Click="NewGameCancel_Button"/>
-
-                                        <Button Content="Add" Background="#99ff99"
-                                                HorizontalAlignment="Right"
+                                        </StackPanel>
+                                        <Grid>
+                                            <Button Content="Clear" Background="#ff9999"
+                                                HorizontalAlignment="Left"
                                                 HorizontalContentAlignment="Center"
-                                                Click="NewGameAdd_Button"/>
-                                    </Grid>
+                                                Click="NewGameCancel_Button"/>
+
+                                            <Button Content="Add" Background="#99ff99"
+                                                    HorizontalAlignment="Right"
+                                                    HorizontalContentAlignment="Center"
+                                                    Click="NewGameAdd_Button"/>
+                                        </Grid>
                                                 
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <TextBox x:Name="Game_Search"
+                                 Grid.Column="1"
+                                 MinHeight="25" Height="25"
+                                 PlaceholderText="Search Games"
+                                 PlaceholderForeground="Gray"
+                                 TextChanged="FilterGames">
+                        </TextBox>
+                    </Grid>
                     <ListBox x:Name="GamesList"
                                 SelectionMode="Single"
                                 Grid.Row="2"
                                 Background="Transparent">
                         <ListBox.Styles>
-                            <Style Selector="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Padding" Value="0"/>
-                            </Style>
+                            
                         </ListBox.Styles>
                         <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="local:Game">
-                                <Grid DoubleTapped="OpenTab_DoublePress"
+                            <DataTemplate x:DataType="data:Game">
+                                <Grid DoubleTapped="SelectGame"
                                     Background="Transparent" 
-                                    ColumnDefinitions="*,auto">
+                                    ColumnDefinitions="*,auto"
+                                    Tag="{Binding}">
                                     <Grid.ContextMenu>
                                         <ContextMenu>
-                                            <MenuItem Header="Open Tab"
+                                            <MenuItem Header="Select Game"
                                                         Tag="{Binding}"
-                                                        Click="OpenTab_ContextMenu">
+                                                        Click="SelectGame">
                                             </MenuItem>
                                             <MenuItem Header="Delete Game"
                                                       Tag="{Binding}"
                                                       Click="DelGame_ContextMenu"/>
                                         </ContextMenu>
                                     </Grid.ContextMenu>
-                                    <Border>
+                                        <Border>
                                         <Grid ColumnDefinitions="*,auto">
                                             <TextBlock Grid.Column="0"
                                                        Text="{Binding Title}"
@@ -355,19 +382,89 @@
                 Background="{DynamicResource TabBorder}"
                 Width="2" ZIndex="1"/>
 
-<!-- v===v===v===v===v===v Individual Game Tabs v===v===v===v===v===v -->
-             
+<!-- v===v===v===v===v===v Game Boards List v===v===v===v===v===v -->
+        <Grid x:Name="BoardList" Grid.Column="2" RowDefinitions="auto, auto,*"
+              Background="Transparent" Classes="List_Section">
+            <Border Grid.Row="0" BorderBrush="White" BorderThickness="1"
+                    CornerRadius="0 5 0 0"/>
+            <Label x:Name="BoardsList_Game" Grid.Row="0"
+                   Content="No Game Selected" Margin="0 5 0 5"
+                   HorizontalContentAlignment="Center"/>
+            <Label x:Name="BoardsList_Header" Grid.Row="1"
+                  Content="Boards" Classes="ListHeader"/>
+            <Border Classes="ListBorder" Grid.Row="2">
+                <Grid RowDefinitions="auto,*" IsVisible="{Binding !!#BoardsList.ItemsSource}">
+                    <Grid ColumnDefinitions="auto,*">
+                        <Button x:Name="New_Board_Button" Grid.Column="0"
+                                Content="+" Width="25" Height="25" Padding="1 -5 0 0" 
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                FontSize="25" Margin="2 0 5 0"
+                                Classes="AddButton">
+                            <Button.Flyout>
+                                <Flyout Placement="RightEdgeAlignedTop"
+                                        Closed="NewBoardCancel_CloseFlyout">
+                                    <Flyout.FlyoutPresenterTheme>
+                                                     
+                                    </Flyout.FlyoutPresenterTheme>
+                                    <StackPanel Orientation="Vertical">
+                                        <StackPanel Background="Transparent"
+                                            ClipToBounds="False"
+                                            Orientation="Horizontal">
+                                            <Label Content="Add New Board:" Padding="0 7 0 0"
+                                                    Foreground="LightCyan" Classes="Text_Input"/>
+                                            <TextBox x:Name="NewBoardInput"
+                                                        Foreground="Black" Background="LightCyan"
+                                                        HorizontalContentAlignment="Left"
+                                                        KeyDown="NewBoard_KeyDown"
+                                                        Tag="{Binding #New_Board_Button}"/>
+
+                                        </StackPanel>
+                                        <Grid>
+                                            <Button Content="Clear" Background="#ff9999"
+                                                HorizontalAlignment="Left"
+                                                HorizontalContentAlignment="Center"
+                                                Click="NewBoardCancel_Button"/>
+
+                                            <Button Content="Add" Background="#99ff99"
+                                                    HorizontalAlignment="Right"
+                                                    HorizontalContentAlignment="Center"
+                                                    Click="NewBoardAdd_Button"/>
+                                        </Grid>
+                                                
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>    
+                    </Grid>
+                <ListBox x:Name="BoardsList" Grid.Row="1">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="data:Board">
+                            <Grid DoubleTapped="SelectBoard"
+                                Background="Transparent"
+                                  ColumnDefinitions="*,auto">
+                                  <TextBlock
+                                      Text="{Binding Name}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>    
+                </ListBox>
+                </Grid>    
+            </Border>
+            
+        </Grid>
+
+<!-- v=====v=====v=====v Board Goals List v=====v=====v=====v-->
+        <Grid>
+            
+        </Grid>
         <TabControl x:Name="GamesTabControl"
-                    Grid.Column="2"
+                    Grid.Column="4"
                     Margin="-5 0 0 0">
 <!-- v===v===v===v===v===v===v Individual Game Tab Template v===v===v===v===v===v===v --> 
-            <TabControl.ItemTemplate>
-                <DataTemplate DataType="local:Game">
-                    <TextBlock Text="{Binding Title}"/>
-                </DataTemplate>
-            </TabControl.ItemTemplate>   
+               
             <TabControl.ContentTemplate>
-                <DataTemplate DataType="local:Game">
+                <DataTemplate DataType="data:Game">
                     <Grid Classes="Tabroot" x:Name="GameData_TemplateTab"
                             RowDefinitions="auto,*">
                         <Grid Grid.Row="0" Background="{DynamicResource TabBorder}" Height="2"/>
@@ -424,7 +521,7 @@
                                                 </Style>
                                             </ListBox.Styles>
                                             <ListBox.ItemTemplate>
-                                                <DataTemplate x:DataType="local:Board">
+                                                <DataTemplate x:DataType="data:Board">
                                                     <Grid ColumnDefinitions="*,auto">
                                                         <TextBlock Text="{Binding Name}"
                                                                    Grid.Column="0"
@@ -458,16 +555,16 @@
             </TabControl.ContentTemplate>
             <TabItem Header="Preview"
                      IsVisible="{x:Static Design.IsDesignMode}">
-                <local:Game>
-                    <local:Game.Boards>
-                        <local:Board Name="ExampleBoard"/>
-                    </local:Game.Boards>    
-                </local:Game>
+                <data:Game>
+                    <data:Game.Boards>
+                        <data:Board Name="ExampleBoard"/>
+                    </data:Game.Boards>    
+                </data:Game>
             </TabItem>
         </TabControl>
 
 <!-- v=====v=====v=====v Settings Icon v=====v=====v=====v -->
-        <Button Grid.Column="2"
+        <Button Grid.Column="5"
                 Width="32" Height="32"
                 Background="Transparent"
                 VerticalAlignment="Top"
@@ -507,3 +604,4 @@
         </Popup>
     </Grid>
 </UserControl>
+
